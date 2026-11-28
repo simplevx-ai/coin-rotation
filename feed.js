@@ -6,9 +6,17 @@ const Feed = (() => {
   const BAR = { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1H', '4h': '4H' };
   const SEC = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400 };
 
-  async function getJson(url, tries = 2) {
+  // OKX 과거 봉은 2초에 20번까지라, 요청 사이를 130ms 띄운다(줄 세우기)
+  let lastReq = 0;
+  async function spacing() {
+    const wait = lastReq + 130 - Date.now();
+    lastReq = Math.max(Date.now(), lastReq + 130);
+    if (wait > 0) await new Promise((res) => setTimeout(res, wait));
+  }
+  async function getJson(url, tries = 3) {
     for (let i = 0; i < tries; i++) {
       try {
+        await spacing();
         const ctl = new AbortController();
         const tm = setTimeout(() => ctl.abort(), 12000);
         const r = await fetch(url, { signal: ctl.signal });
@@ -19,7 +27,7 @@ const Feed = (() => {
         return j.data;
       } catch (e) {
         if (i === tries - 1) throw e;
-        await new Promise((res) => setTimeout(res, 800));
+        await new Promise((res) => setTimeout(res, 1200 * (i + 1)));
       }
     }
   }
@@ -123,5 +131,18 @@ const Feed = (() => {
     return out;
   }
 
-  return { candles, history1m, ticker, live, ticksOf, aggregate, SEC };
+  // 과거 큰 봉(예: 4H) pages×100개, 오래된 것 → 최신 순
+  async function historyBars(inst, bar, pages) {
+    const out = [];
+    let after = '';
+    for (let k = 0; k < pages; k++) {
+      const d = await getJson(`${REST}/history-candles?instId=${inst}&bar=${bar}&limit=100${after ? '&after=' + after : ''}`);
+      if (!d.length) break;
+      out.push(...d.map(toCandle));
+      after = d[d.length - 1][0];
+    }
+    return out.sort((a, b) => a.t - b.t);
+  }
+
+  return { candles, history1m, historyBars, ticker, live, ticksOf, aggregate, SEC };
 })();

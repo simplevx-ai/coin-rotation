@@ -261,7 +261,7 @@
   }
 
   // ---------- 화면: 매매 ----------
-  function route() { const h = location.hash; return h.startsWith('#/r') ? 'rec' : h.startsWith('#/s') ? 'study' : h.startsWith('#/o') ? 'set' : 'trade'; }
+  function route() { const h = location.hash; return h.startsWith('#/r') ? 'rec' : h.startsWith('#/s') ? 'study' : h.startsWith('#/o') ? 'set' : h.startsWith('#/c') ? 'cmp' : 'trade'; }
 
   function renderTrade() {
     if (route() !== 'trade') return;
@@ -447,6 +447,7 @@
       bs.textContent = pos ? (pos.side === 'short' ? '시장가 추매(숏)' : '숏 불가(롱 보유 중)') : '시장가 숏 진입';
       bl.disabled = !!(pos && pos.side !== 'long'); bs.disabled = !!(pos && pos.side !== 'short');
       $('#bLastOut').disabled = !(pos && pos.lots.length > 1);
+      $('#bHalf').disabled = !pos;
       $('#bClose').disabled = !pos;
     }
   }
@@ -472,6 +473,7 @@
         <button class="btn ghost" id="bLimL">지정가 매수(롱 진입·추매)</button>
         <button class="btn ghost" id="bLimS">지정가 매도(숏 진입·추매)</button>
         <button class="btn warn" id="bLastOut">추가분만 정리(시장가)</button>
+        <button class="btn warn" id="bHalf">부분 손절(절반, 시장가)</button>
         <button class="btn dark" id="bClose">전량 정리(시장가)</button>
       </div>`;
     const h0 = helper();
@@ -496,6 +498,10 @@
     $('#bLimL').onclick = () => limitAdd('long');
     $('#bLimS').onclick = () => limitAdd('short');
     $('#bLastOut').onclick = () => after(Engine.reduceLast(acc(), R.price, opts('시장가')), '추가분만 정리했습니다');
+    $('#bHalf').onclick = () => {
+      const a = acc(); if (!a.pos) return;
+      after(Engine.reduce(a, Engine.qtyOf(a.pos) / 2, R.price, { ...opts('부분 손절'), label: '부분 손절(절반)' }), '절반을 정리했습니다. 청산가가 멀어졌는지 확인하세요');
+    };
     $('#bClose').onclick = () => { if (confirm('전량 정리할까요?')) after(Engine.closeAll(acc(), R.price, opts('시장가')), '전량 정리했습니다'); };
   }
 
@@ -602,14 +608,21 @@
   }
 
   // ---------- 라우팅 ----------
-  const VERSION = '1.0.1';
+  const VERSION = '1.1.0';
+  // 비교 화면에서 '이 장면 직접 연습하기': 과거 재생으로 그 시각을 연다
+  const cmpCtx = {
+    S: () => S,
+    save: () => save(true),
+    practice: (t) => { S.mode = 'replay'; save(true); location.hash = '#/'; setTimeout(() => startReplay(Math.floor(t / 60000) * 60000), 50); }
+  };
   function render() {
     const r = route();
     document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === r));
-    $('#title').textContent = { trade: '순환매 연습', rec: '연습 기록', study: '순환매 공부', set: '설정' }[r];
+    $('#title').textContent = { trade: '순환매 연습', rec: '연습 기록', study: '순환매 공부', set: '설정', cmp: '위기 대응 비교' }[r];
     if (r === 'trade') renderTrade();
     else if (r === 'rec') renderRec();
     else if (r === 'study') view.innerHTML = Study.html();
+    else if (r === 'cmp') Compare.draw(cmpCtx);
     else renderSet();
     window.scrollTo(0, 0);
   }
