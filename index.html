@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1F4B">
+  <meta name="description" content="순환매 연습 — 실제 비트코인 실시간 시세와 과거 차트 재생으로 하는 순환매(저점 추매 → 반등 때 추가분만 정리) 모의 투자 연습 (공부용, 실제 주문 없음)">
+  <title>순환매 연습</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top"><h1 id="title">순환매 연습</h1></header>
+  <main id="view" aria-live="polite"></main>
+  <nav class="tabs" aria-label="메뉴">
+    <a href="#/" data-tab="trade"><span>🔄</span>연습</a>
+    <a href="#/r" data-tab="rec"><span>📒</span>기록</a>
+    <a href="#/s" data-tab="study"><span>📚</span>공부</a>
+    <a href="#/o" data-tab="set"><span>⚙️</span>설정</a>
+  </nav>
+  <div id="toast" role="status"></div>
+  <script src="engine.js"></script>
+  <script src="feed.js"></script>
+  <script src="chart.js"></script>
+  <script src="study.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

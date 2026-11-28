@@ -1,0 +1,17 @@
+{
+  "id": "./?app=coin-rotation",
+  "name": "순환매 연습",
+  "short_name": "순환매 연습",
+  "description": "실제 비트코인 시세로 하는 순환매 모의 투자 연습 (공부용, 실제 주문 없음)",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B1F4B",
+  "theme_color": "#0B1F4B",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
