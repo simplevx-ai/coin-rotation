@@ -589,7 +589,7 @@
           <li>청산가는 교차 증거금(지갑 전체) 기준 대략 값입니다.</li>
           <li>자동 주문·거래소 연결은 없습니다. 연습 기록은 이 폰에만 저장됩니다.</li>
         </ul>
-        <p class="muted small">버전 <span id="ver"></span></p>
+        <p class="muted small">버전 <span id="ver"></span></p>${updButton(VERSION)}
       </div>`;
     view.querySelectorAll('[data-k]').forEach((el) => el.onchange = () => {
       const k = el.dataset.k;
@@ -602,7 +602,7 @@
   }
 
   // ---------- 라우팅 ----------
-  const VERSION = '1.0.0';
+  const VERSION = '1.0.1';
   function render() {
     const r = route();
     document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === r));
